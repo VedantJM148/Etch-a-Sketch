@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <button id="resizeBtn">New Grid Size</button>
+    <div id="container"></div>
+    <script>
+        // 1️⃣ Grab the main elements from the HTML
+        // The container holds all the small grid squares.
+        // The button triggers the grid resizing prompt.
+        const container = document.querySelector('#container');
+        const btn = document.querySelector('#resizeBtn');
+
+        // 2️⃣ Define a function to create a grid with 'n' squares per side
+        function createGrid(n) {
+            // 🛑 Validate user input: must be a whole number between 1 and 100
+            if (!Number.isInteger(n) || n < 1 || n > 100) {
+            alert('Enter a whole number between 1 and 100.');
+            return;
+            }
+
+            // 3️⃣ Clear any existing grid before making a new one
+            // This removes all current .cell elements from the container
+            container.innerHTML = '';
+
+            // 4️⃣ Calculate total number of squares in the grid
+            // Example: 16 → 16 × 16 = 256 squares
+            const total = n * n;
+
+            // 5️⃣ Create a "fragment" – a temporary in-memory box
+            // This avoids redrawing the DOM 256 times and keeps performance smooth
+            const frag = document.createDocumentFragment();
+
+            // 6️⃣ Loop 'total' times to create all squares
+            for (let i = 0; i < total; i++) {
+            // create a new <div> element for one cell
+            const cell = document.createElement('div');
+
+            // add the CSS class "cell" so it gets the correct styling
+            cell.classList.add('cell');
+
+            // adjust the flex-basis dynamically so all cells fit in the same container width
+            // for example, if n = 64, each cell takes up 1/64th of the container width
+            cell.style.flex = `0 0 calc(100% / ${n})`;
+
+            // add the cell into the fragment (not yet on the page)
+            frag.appendChild(cell);
+            }
+
+            // 7️⃣ Once all cells are ready, add the fragment to the container at once
+            container.appendChild(frag);
+
+            // 8️⃣ Debug check – confirms successful creation
+            console.log(`✅ Grid created: ${n}x${n} (${total} cells)`);
+        }
+
+        // 9️⃣ Create the initial grid (16x16) when the page loads
+        createGrid(16);
+
+        // 🔟 Add functionality for the "New Grid Size" button
+        // When clicked, it will ask the user for a new number of squares per side
+        btn.addEventListener('click', () => {
+            // prompt() pops up a small input window for user input
+            const input = prompt('Squares per side? (1–100)', '16');
+
+            // if the user cancels the prompt, stop the function
+            if (input === null) return;
+
+            // convert the input to a number and round it down to nearest integer
+            const n = Math.floor(Number(input));
+
+            // validate again to make sure it's a valid number between 1 and 100
+            if (!Number.isInteger(n) || n < 1 || n > 100) {
+            alert('Enter a whole number between 1 and 100.');
+            return;
+            }
+
+            // finally, rebuild the grid with the new size
+            createGrid(n);
+        });
+    </script>
+</body>
+</html>
